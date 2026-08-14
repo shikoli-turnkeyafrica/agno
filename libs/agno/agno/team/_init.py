@@ -178,6 +178,7 @@ def __init__(
     retries: int = 0,
     delay_between_retries: int = 1,
     exponential_backoff: bool = False,
+    raise_on_error: bool = False,
     telemetry: bool = True,
     cache_callables: bool = True,
     callable_tools_cache_key: Optional[Callable[..., Optional[str]]] = None,
@@ -389,6 +390,7 @@ def __init__(
     team.retries = retries
     team.delay_between_retries = delay_between_retries
     team.exponential_backoff = exponential_backoff
+    team.raise_on_error = raise_on_error
 
     team.telemetry = telemetry
 

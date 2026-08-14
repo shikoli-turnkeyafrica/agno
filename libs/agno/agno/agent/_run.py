@@ -685,6 +685,9 @@ def _run(
                         user_id=user_id,
                     )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response
             except KeyboardInterrupt:
                 run_response = _handle_run_cancellation(run_response, KeyboardInterrupt(), run_messages)
@@ -732,6 +735,9 @@ def _run(
                         user_id=user_id,
                     )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Cancel background futures on error (wait_for_open_threads handles waiting on success)
@@ -1216,6 +1222,9 @@ def _run_stream(
                         user_id=user_id,
                     )
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 break
             except KeyboardInterrupt:
                 run_response = _handle_run_cancellation(run_response, KeyboardInterrupt(), run_messages)
@@ -1276,6 +1285,9 @@ def _run_stream(
                     )
 
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
     finally:
         # Cancel background futures on error (wait_for_thread_tasks_stream handles waiting on success)
         for future in (memory_future, cultural_knowledge_future, learning_future):
@@ -1836,6 +1848,9 @@ async def _arun(
                         user_id=user_id,
                     )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response
             except (KeyboardInterrupt, asyncio.CancelledError) as cancel_exc:
                 run_response = _handle_run_cancellation(run_response, KeyboardInterrupt(), run_messages)
@@ -1894,6 +1909,9 @@ async def _arun(
                         user_id=user_id,
                     )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Always disconnect connectable tools
@@ -2631,6 +2649,9 @@ async def _arun_stream(
 
                 # Yield the error event
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 break
 
             except (KeyboardInterrupt, asyncio.CancelledError, GeneratorExit) as cancel_exc:
@@ -2708,6 +2729,9 @@ async def _arun_stream(
 
                 # Yield the error event
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
     finally:
         # Always disconnect connectable tools
         disconnect_connectable_tools(agent)
@@ -3759,6 +3783,9 @@ def _continue_run(
                     agent, run_response=run_response, session=session, run_context=run_context, user_id=user_id
                 )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response
             except KeyboardInterrupt:
                 run_response = _handle_run_cancellation(run_response, KeyboardInterrupt(), run_messages)
@@ -3797,6 +3824,9 @@ def _continue_run(
                     agent, run_response=run_response, session=session, run_context=run_context, user_id=user_id
                 )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Always disconnect connectable tools
@@ -4057,6 +4087,9 @@ def _continue_run_stream(
                     agent, run_response=run_response, session=session, run_context=run_context, user_id=user_id
                 )
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 break
             except KeyboardInterrupt:
                 run_response = _handle_run_cancellation(run_response, KeyboardInterrupt(), run_messages)
@@ -4109,6 +4142,9 @@ def _continue_run_stream(
                 )
 
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
     finally:
         # Always disconnect connectable tools
         disconnect_connectable_tools(agent)
@@ -4886,6 +4922,9 @@ async def _acontinue_run(
                         user_id=user_id,
                     )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response
             except (KeyboardInterrupt, asyncio.CancelledError) as cancel_exc:
                 if run_response is None:
@@ -4956,6 +4995,9 @@ async def _acontinue_run(
                         user_id=user_id,
                     )
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 return run_response  # type: ignore
 
     finally:
@@ -5484,6 +5526,9 @@ async def _acontinue_run_stream(
 
                 # Yield the error event
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
                 break
             except (KeyboardInterrupt, asyncio.CancelledError, GeneratorExit) as cancel_exc:
                 if run_response is None:
@@ -5569,6 +5614,9 @@ async def _acontinue_run_stream(
 
                 # Yield the error event
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if agent.raise_on_error:
+                    raise
     finally:
         # Always disconnect connectable tools
         disconnect_connectable_tools(agent)

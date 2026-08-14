@@ -391,6 +391,12 @@ class Team:
     delay_between_retries: int = 1
     # Exponential backoff: if True, the delay between retries is doubled each time
     exponential_backoff: bool = False
+    # If True, re-raise the underlying exception after a failed run instead of
+    # returning a TeamRunOutput whose content is the error string. Defaults to
+    # False to preserve existing behaviour. The run is still persisted before
+    # the raise. Note this governs the team's own run loop; member agents carry
+    # their own raise_on_error.
+    raise_on_error: bool = False
 
     # --- Telemetry ---
     # telemetry=True logs minimal telemetry for analytics
@@ -555,6 +561,7 @@ class Team:
         retries: int = 0,
         delay_between_retries: int = 1,
         exponential_backoff: bool = False,
+        raise_on_error: bool = False,
         telemetry: bool = True,
         cache_callables: bool = True,
         callable_tools_cache_key: Optional[Callable[..., Optional[str]]] = None,
@@ -678,6 +685,7 @@ class Team:
             retries=retries,
             delay_between_retries=delay_between_retries,
             exponential_backoff=exponential_backoff,
+            raise_on_error=raise_on_error,
             telemetry=telemetry,
             cache_callables=cache_callables,
             callable_tools_cache_key=callable_tools_cache_key,

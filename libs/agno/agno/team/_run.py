@@ -510,6 +510,9 @@ def _run_tasks(
             run_response.content = str(e)
         log_error(f"Validation failed: {str(e)} | Check: {e.check_trigger}")
         _cleanup_and_store(team, run_response=run_response, session=session)
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
         return run_response
 
     except KeyboardInterrupt:
@@ -529,6 +532,9 @@ def _run_tasks(
             run_response.content = str(e)
         log_error(f"Error in Team task run: {str(e)}")
         _cleanup_and_store(team, run_response=run_response, session=session)
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
         return run_response
 
     finally:
@@ -994,6 +1000,9 @@ def _run_tasks_stream(
         log_error(f"Validation failed: {str(e)} | Check: {e.check_trigger}")
         _cleanup_and_store(team, run_response=run_response, session=session)
         yield run_error
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
 
     except KeyboardInterrupt:
         run_response = _handle_team_run_cancellation(run_response, KeyboardInterrupt(), run_messages, session=session)
@@ -1022,6 +1031,9 @@ def _run_tasks_stream(
         log_error(f"Error in Team task run (stream): {str(e)}")
         _cleanup_and_store(team, run_response=run_response, session=session)
         yield run_error
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
 
     finally:
         # Cancel background futures on error
@@ -1342,6 +1354,9 @@ def _run(
 
                 _cleanup_and_store(team, run_response=run_response, session=session)
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
             except KeyboardInterrupt:
                 run_response = _handle_team_run_cancellation(
@@ -1378,6 +1393,9 @@ def _run(
                 # Cleanup and store the run response and session
                 _cleanup_and_store(team, run_response=run_response, session=session)
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Cancel background futures on error (wait_for_open_threads handles waiting on success)
@@ -1795,6 +1813,9 @@ def _run_stream(
                     run_response.content = str(e)
                 _cleanup_and_store(team, run_response=run_response, session=session)
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 break
 
             except KeyboardInterrupt:
@@ -1839,6 +1860,9 @@ def _run_stream(
 
                 _cleanup_and_store(team, run_response=run_response, session=session)
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
     finally:
         # Cancel background futures on error (wait_for_thread_tasks_stream handles waiting on success)
         for future in (memory_future, learning_future):
@@ -2365,6 +2389,9 @@ async def _arun_tasks(
         log_error(f"Validation failed: {str(e)} | Check: {e.check_trigger}")
         if team_session is not None:
             await _acleanup_and_store(team, run_response=run_response, session=team_session)
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
         return run_response
 
     except (KeyboardInterrupt, asyncio.CancelledError) as cancel_exc:
@@ -2397,6 +2424,9 @@ async def _arun_tasks(
         log_error(f"Error in Team task run: {str(e)}")
         if team_session is not None:
             await _acleanup_and_store(team, run_response=run_response, session=team_session)
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
         return run_response
 
     finally:
@@ -2888,6 +2918,9 @@ async def _arun_tasks_stream(
         if team_session is not None:
             await _acleanup_and_store(team, run_response=run_response, session=team_session)
         yield run_error
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
 
     except (KeyboardInterrupt, asyncio.CancelledError, GeneratorExit) as cancel_exc:
         run_response = _handle_team_run_cancellation(
@@ -2931,6 +2964,9 @@ async def _arun_tasks_stream(
         if team_session is not None:
             await _acleanup_and_store(team, run_response=run_response, session=team_session)
         yield run_error
+        # Opt-in: surface the failure instead of returning it as content.
+        if team.raise_on_error:
+            raise
 
     finally:
         _disconnect_connectable_tools(team)
@@ -3287,6 +3323,9 @@ async def _arun(
 
                 await _acleanup_and_store(team, run_response=run_response, session=team_session)
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
 
             except (KeyboardInterrupt, asyncio.CancelledError) as cancel_exc:
@@ -3334,6 +3373,9 @@ async def _arun(
                 # Cleanup and store the run response and session
                 await _acleanup_and_store(team, run_response=run_response, session=team_session)
 
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Always disconnect connectable tools
@@ -4010,6 +4052,9 @@ async def _arun_stream(
                 await _acleanup_and_store(team, run_response=run_response, session=team_session)
 
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
 
                 break
 
@@ -4070,6 +4115,9 @@ async def _arun_stream(
                 await _acleanup_and_store(team, run_response=run_response, session=team_session)
 
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
 
     finally:
         # Always disconnect connectable tools
@@ -7733,6 +7781,9 @@ def _continue_run(
                     run_response.content = str(e)
                 log_error(f"Validation failed: {str(e)} | Check: {e.check_trigger}")
                 _cleanup_and_store(team, run_response=run_response, session=session)
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
 
             except KeyboardInterrupt:
@@ -7765,6 +7816,9 @@ def _continue_run(
                     run_response.content = str(e)
                 log_error(f"Error in Team continue_run: {str(e)}")
                 _cleanup_and_store(team, run_response=run_response, session=session)
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
     finally:
         _disconnect_connectable_tools(team)
@@ -8003,6 +8057,9 @@ def _continue_run_stream(
                 log_error(f"Validation failed: {str(e)} | Check: {e.check_trigger}")
                 _cleanup_and_store(team, run_response=run_response, session=session)
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 if yield_run_output:
                     yield run_response
                 break
@@ -8048,6 +8105,9 @@ def _continue_run_stream(
                 log_error(f"Error in Team continue_run stream: {str(e)}")
                 _cleanup_and_store(team, run_response=run_response, session=session)
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 if yield_run_output:
                     yield run_response
     finally:
@@ -8969,6 +9029,9 @@ async def _acontinue_run(
 
                 if team_session is not None:
                     await _acleanup_and_store(team, run_response=run_response, session=team_session)
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
 
             except (KeyboardInterrupt, asyncio.CancelledError) as cancel_exc:
@@ -9018,6 +9081,9 @@ async def _acontinue_run(
                 log_error(f"Error in Team acontinue_run: {str(e)}")
                 if team_session is not None:
                     await _acleanup_and_store(team, run_response=run_response, session=team_session)
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 return run_response
 
     finally:
@@ -9653,6 +9719,9 @@ async def _acontinue_run_stream(
                 if team_session is not None:
                     await _acleanup_and_store(team, run_response=run_response, session=team_session)
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 if yield_run_output:
                     yield run_response
                 break
@@ -9718,6 +9787,9 @@ async def _acontinue_run_stream(
                 if team_session is not None:
                     await _acleanup_and_store(team, run_response=run_response, session=team_session)
                 yield run_error
+                # Opt-in: surface the failure instead of returning it as content.
+                if team.raise_on_error:
+                    raise
                 if yield_run_output:
                     yield run_response
 
